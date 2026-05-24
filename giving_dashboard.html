@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giving Analytics · Advancement Office</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0E15;--surface:#111520;--surface2:#161B28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#E8ECF4;--muted:#5A677E;--dim:#1E2A3A;
+  --gold:#D4943A;--gold2:#F0B55A;--blue:#4A82C4;
+  --green:#4A9E72;--red:#C96060;--teal:#3AADAA;
+  --r:12px;--rs:8px;
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+
+/* NAV */
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:stretch;padding:0 24px;position:sticky;top:0;z-index:100;gap:0}
+.brand{display:flex;align-items:center;gap:10px;padding:12px 0;margin-right:28px;text-decoration:none}
+.brand-icon{width:28px;height:28px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#0B0E15;flex-shrink:0}
+.brand-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text)}
+.brand-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.nav-tabs{display:flex}
+.ntab{background:none;border:none;border-bottom:2px solid transparent;padding:0 16px;color:var(--muted);font-size:13px;transition:color .15s,border-color .15s;white-space:nowrap}
+.ntab:hover{color:var(--text)}
+.ntab.active{color:var(--text);border-bottom-color:var(--gold);font-weight:500}
+.nav-kpis{margin-left:auto;display:flex;align-items:center;gap:22px}
+.nkpi-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.nkpi-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;text-align:right}
+
+/* LAYOUT */
+.view{display:none}.view.active{display:block}
+.content{padding:22px 24px;max-width:1080px}
+.tab-strip{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tbtn{background:none;border:none;border-bottom:2px solid transparent;padding:8px 17px;color:var(--muted);font-size:12.5px;transition:color .15s,border-color .15s;margin-bottom:-1px}
+.tbtn:hover{color:var(--text)}
+.tbtn.active{color:var(--text);border-bottom-color:var(--gold);font-weight:500}
+.tpanel{display:none}.tpanel.active{display:block}
+.stack{display:flex;flex-direction:column;gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.clabel{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:13px}
+.cwrap{position:relative;width:100%}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 17px}
+.sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.sv{font-family:'DM Mono',monospace;font-size:21px;font-weight:500;margin-bottom:3px}
+.sn{font-size:10.5px;color:var(--muted)}
+.mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);align-items:baseline}
+.mlab{font-size:11px;color:var(--muted)}
+.mval{font-family:'DM Mono',monospace;font-size:12px}
+.snote{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.55}
+.insight{border-radius:var(--r);padding:15px 18px}
+.ititle{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;margin-bottom:6px}
+.ibody{font-size:12px;line-height:1.6}
+.inote{font-size:10.5px;color:var(--muted);margin-top:7px}
+
+/* TOGGLE */
+.tog-group{display:flex;gap:6px}
+.tog{background:transparent;border:1px solid var(--border2);border-radius:6px;padding:4px 12px;font-size:11px;color:var(--muted);transition:all .15s}
+.tog:hover{color:var(--text)}
+.tog.active{background:var(--gold);border-color:var(--gold);color:#0B0E15}
+
+/* ALLOC */
+.ai{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.asw{width:7px;height:7px;border-radius:2px;margin-right:7px;flex-shrink:0}
+
+/* SIMULATOR */
+.sim-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.smcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.sml{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.smv{font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
+.smn{font-size:10px;color:var(--muted);margin-top:3px}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lev{background:var(--surface);border:1px solid var(--border);border-radius:0 var(--r) var(--r) 0;padding:15px 15px}
+.lt{font-size:12.5px;font-weight:500;color:var(--text);margin-bottom:3px}
+.ld{font-size:10.5px;color:var(--muted);line-height:1.4;margin-bottom:10px}
+.lmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.lb{font-size:10px;color:var(--muted)}
+.lv{font-family:'DM Mono',monospace;font-size:15px;font-weight:500}
+.lrange{font-size:10px;color:var(--dim);display:flex;justify-content:space-between;margin-top:3px}
+.lctx{font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:8px;padding:6px 8px;background:var(--surface2);border-radius:5px;display:none}
+input[type=range]{width:100%}
+.bitem{margin-bottom:11px}
+.bhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.bn{font-size:11px;font-weight:500}
+.bp{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--muted)}
+.btrack{background:var(--dim);border-radius:3px;height:5px;overflow:hidden;margin-bottom:3px}
+.bfill{height:100%;border-radius:3px;transition:width .35s ease}
+.babs{font-size:12px;font-family:'DM Mono',monospace}
+.pbtn{background:transparent;border:1px solid var(--border2);border-radius:7px;padding:5px 13px;font-size:12px;color:var(--muted);transition:all .15s}
+.pbtn:hover{color:var(--text)}
+.pbtn.active{background:var(--surface2);border-color:rgba(74,130,196,.35);color:#6BA0E0}
+.rbtn{background:transparent;border:1px solid var(--border);border-radius:7px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.rbtn:hover{background:var(--surface2)}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="brand-icon">◆</div>
+    <div><div class="brand-title">Giving Analytics</div><div class="brand-sub">Advancement · 2017–2022</div></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="switchView('dashboard')">Dashboard</button>
+    <button class="ntab" onclick="switchView('simulator')">Growth Simulator</button>
+  </div>
+  <div class="nav-kpis">
+    <div><div class="nkpi-label">Total raised</div><div class="nkpi-val" style="color:var(--gold2)">$24.7M</div></div>
+    <div><div class="nkpi-label">Unique donors</div><div class="nkpi-val">2,317</div></div>
+    <div><div class="nkpi-label">Avg gift</div><div class="nkpi-val">$6,304</div></div>
+    <div><div class="nkpi-label">Retention '22</div><div class="nkpi-val" style="color:var(--red)">10%</div></div>
+  </div>
+</nav>
+
+<!-- DASHBOARD VIEW -->
+<div id="view-dashboard" class="view active">
+<div class="content">
+  <div class="tab-strip">
+    <button class="tbtn active" onclick="switchTab('overview')">Overview</button>
+    <button class="tbtn" onclick="switchTab('colleges')">Colleges</button>
+    <button class="tbtn" onclick="switchTab('donors')">Donors</button>
+    <button class="tbtn" onclick="switchTab('segments')">Segments</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tpanel-overview" class="tpanel active">
+    <div class="stack">
+      <div class="card">
+        <div class="clabel">Annual giving total · $M</div>
+        <div class="cwrap" style="height:195px"><canvas id="c-annual" role="img" aria-label="Annual giving total 2017-2022"></canvas></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="clabel">Average gift by year</div>
+          <div class="cwrap" style="height:155px"><canvas id="c-avggift" role="img" aria-label="Average gift by year"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="clabel">Gift allocation mix</div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div class="cwrap" style="height:115px;width:115px;flex-shrink:0"><canvas id="c-alloc" role="img" aria-label="Gift allocation donut chart"></canvas></div>
+            <div style="flex:1;min-width:110px">
+              <div class="ai"><div style="display:flex;align-items:center"><div class="asw" style="background:var(--gold)"></div><span style="font-size:11px;color:var(--muted)">Scholarship</span></div><span style="font-family:'DM Mono',monospace;font-size:11px">$10.6M · 43%</span></div>
+              <div class="ai"><div style="display:flex;align-items:center"><div class="asw" style="background:var(--blue)"></div><span style="font-size:11px;color:var(--muted)">Endowment</span></div><span style="font-family:'DM Mono',monospace;font-size:11px">$9.2M · 37%</span></div>
+              <div class="ai" style="margin-bottom:0"><div style="display:flex;align-items:center"><div class="asw" style="background:var(--teal)"></div><span style="font-size:11px;color:var(--muted)">Campus Resource</span></div><span style="font-family:'DM Mono',monospace;font-size:11px">$4.9M · 20%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clabel">Gift count vs average gift size — volume vs quality</div>
+        <div class="cwrap" style="height:165px"><canvas id="c-countavg" role="img" aria-label="Gift count vs average gift combined chart"></canvas></div>
+        <p class="snote">2020 spike driven by higher avg gift ($7,540), not volume — count was flat. 2022 hit record-high count (723) with avg stabilising at $6,494.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLEGES -->
+  <div id="tpanel-colleges" class="tpanel">
+    <div class="stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:8px">
+          <div class="clabel" style="margin-bottom:0">Colleges ranked by</div>
+          <div class="tog-group">
+            <button class="tog active" id="tog-total" onclick="setCollegeMetric('total')">Total raised</button>
+            <button class="tog" id="tog-avg" onclick="setCollegeMetric('avg')">Avg gift</button>
+            <button class="tog" id="tog-count" onclick="setCollegeMetric('count')">Gift count</button>
+          </div>
+        </div>
+        <div class="cwrap" style="height:330px"><canvas id="c-colleges" role="img" aria-label="Colleges ranked bar chart"></canvas></div>
+        <p class="snote">Engineering leads avg gift ($7,805) despite ranking 5th by total. Comm. Arts has the lowest avg ($5,020).</p>
+      </div>
+      <div class="card">
+        <div class="clabel">Giving change 2019 → 2022 · %</div>
+        <div class="cwrap" style="height:295px"><canvas id="c-trend" role="img" aria-label="College trend diverging bar chart"></canvas></div>
+        <p class="snote">Comm. Arts (+223%) and Nursing (+135%) are standout growers from a small base. <span style="color:var(--red)">Education (−36%) and Pol. Science (−7%) are the only declining colleges.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONORS -->
+  <div id="tpanel-donors" class="tpanel">
+    <div class="stack">
+      <div class="g4">
+        <div class="stat-card"><div class="sl">Single-year donors</div><div class="sv" style="color:var(--muted)">1,410</div><div class="sn">61% of base</div></div>
+        <div class="stat-card"><div class="sl">Multi-year donors</div><div class="sv" style="color:var(--green)">907</div><div class="sn">39% · repeat givers</div></div>
+        <div class="stat-card"><div class="sl">Single-year LTV</div><div class="sv" style="color:var(--muted)">$7,002</div><div class="sn">avg lifetime value</div></div>
+        <div class="stat-card"><div class="sl">Multi-year LTV</div><div class="sv" style="color:var(--gold2)">$16,318</div><div class="sn">2.3× single-year</div></div>
+      </div>
+      <div class="card">
+        <div class="clabel">Donor flows per year — retained · new · lapsed</div>
+        <div class="cwrap" style="height:205px"><canvas id="c-flows" role="img" aria-label="Donor retention flows grouped bar chart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="clabel">Year-over-year retention rate · %</div>
+        <div class="cwrap" style="height:155px"><canvas id="c-retrate" role="img" aria-label="Retention rate trend chart"></canvas></div>
+        <p class="snote" style="color:var(--red)">2021→2022 retention collapsed to 10% — 35 points below the 45% sector average. Growth is running on acquisition, not loyalty.</p>
+      </div>
+      <div class="insight" style="background:rgba(201,96,96,.08);border:1px solid rgba(201,96,96,.2)">
+        <div class="ititle" style="color:var(--red)">Lapsed donor revenue opportunity</div>
+        <div class="ibody">1,669 donors gave before 2022 and went silent. Their avg historical gift is $6,164. Reactivating <strong style="color:var(--gold2)">20%</strong> adds <strong style="color:var(--gold2)">$2.1M</strong>. Reactivating <strong style="color:var(--gold2)">30%</strong> adds <strong style="color:var(--gold2)">$3.1M</strong> — without acquiring a single new donor.</div>
+        <div class="inote">Acquiring 300 new donors at the average gift yields only $1.9M. Reactivation is structurally more efficient than acquisition at current rates.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMENTS -->
+  <div id="tpanel-segments" class="tpanel">
+    <div class="stack">
+      <div class="card">
+        <div class="clabel">Graduation cohort — donor count (bars) · average gift (line)</div>
+        <div class="cwrap" style="height:195px"><canvas id="c-cohort" role="img" aria-label="Cohort analysis combined chart"></canvas></div>
+        <p class="snote"><span style="color:var(--red)">2000s cohort: only 129 donors active</span> vs 889 and 985 in the 1980s–90s. Avg gift ($6,189) matches older cohorts — engagement problem, not willingness problem.</p>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="clabel">Top 10 states by total giving</div>
+          <div class="cwrap" style="height:245px"><canvas id="c-states" role="img" aria-label="Top states horizontal bar chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="clabel">Gift size distribution</div>
+          <div class="cwrap" style="height:175px"><canvas id="c-buckets" role="img" aria-label="Gift size distribution bar chart"></canvas></div>
+          <div style="margin-top:12px">
+            <div class="mrow"><span class="mlab">Dominant gift band</span><span class="mval" style="color:var(--gold)">$5–10K</span></div>
+            <div class="mrow"><span class="mlab">% of gifts in $5–10K</span><span class="mval">1,796 (46%)</span></div>
+            <div class="mrow" style="border:none"><span class="mlab">Gifts above $50K</span><span class="mval" style="color:var(--muted)">3 only</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SIMULATOR VIEW -->
+<div id="view-simulator" class="view">
+<div class="content">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div>
+      <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">Advancement · Growth Modeler</p>
+      <p style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700">Donation Growth Simulator</p>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+      <button class="pbtn" id="pre-conservative" onclick="applyPreset('conservative')">Conservative</button>
+      <button class="pbtn" id="pre-moderate" onclick="applyPreset('moderate')">Moderate</button>
+      <button class="pbtn" id="pre-aggressive" onclick="applyPreset('aggressive')">Aggressive</button>
+      <button class="rbtn" onclick="resetSim()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="sim-hero">
+    <div class="smcard"><div class="sml">2022 Baseline</div><div class="smv" style="color:var(--muted)">$4.70M</div><div class="smn">723 gifts · 2,317 donors</div></div>
+    <div class="smcard" style="border-color:rgba(212,148,58,.3)"><div class="sml">Projected total</div><div class="smv" id="sim-projected" style="color:var(--gold2)">$4.70M</div><div class="smn" id="sim-pct" style="color:var(--muted)">Adjust sliders to model growth</div></div>
+    <div class="smcard"><div class="sml">Additional revenue</div><div class="smv" id="sim-gain" style="color:var(--muted)">$0</div><div class="smn">across all levers</div></div>
+  </div>
+
+  <div class="sim-grid">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+      <div class="lev" style="border-left:3px solid var(--blue)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:3px">
+          <div class="lt">Retention rate</div>
+          <span id="lb-retention" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--blue);border:1px solid rgba(74,130,196,.35);border-radius:5px;padding:1px 7px;white-space:nowrap">+$0</span>
+        </div>
+        <div class="ld">676 prior donors. Only 10% renewed. Sector avg: 45%.</div>
+        <div class="lmeta"><span class="lb">Benchmark: 45%</span><span class="lv" id="lv-retention" style="color:var(--blue)">10%</span></div>
+        <input type="range" id="s-retention" min="10" max="65" step="1" value="10" oninput="updateSim()" aria-label="Retention rate">
+        <div class="lrange"><span>10%</span><span>65%</span></div>
+        <div class="lctx" id="ctx-retention"></div>
+      </div>
+
+      <div class="lev" style="border-left:3px solid #8B6EC4">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:3px">
+          <div class="lt">Lapsed reactivation</div>
+          <span id="lb-reactivation" style="font-size:11px;font-family:'DM Mono',monospace;color:#8B6EC4;border:1px solid rgba(139,110,196,.35);border-radius:5px;padding:1px 7px;white-space:nowrap">+$0</span>
+        </div>
+        <div class="ld">1,669 silent donors. Avg historical gift: $6,164.</div>
+        <div class="lmeta"><span class="lb">Benchmark: 15–20%</span><span class="lv" id="lv-reactivation" style="color:#8B6EC4">0%</span></div>
+        <input type="range" id="s-reactivation" min="0" max="40" step="1" value="0" oninput="updateSim()" aria-label="Lapsed reactivation rate">
+        <div class="lrange"><span>0%</span><span>40%</span></div>
+        <div class="lctx" id="ctx-reactivation"></div>
+      </div>
+
+      <div class="lev" style="border-left:3px solid var(--gold)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:3px">
+          <div class="lt">Gift upgrade rate</div>
+          <span id="lb-upgrade" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--gold);border:1px solid rgba(212,148,58,.35);border-radius:5px;padding:1px 7px;white-space:nowrap">+$0</span>
+        </div>
+        <div class="ld">2,073 donors under $10k. Next tier = +$2,350 each.</div>
+        <div class="lmeta"><span class="lb">Benchmark: 10–20%</span><span class="lv" id="lv-upgrade" style="color:var(--gold)">0%</span></div>
+        <input type="range" id="s-upgrade" min="0" max="50" step="1" value="0" oninput="updateSim()" aria-label="Gift upgrade rate">
+        <div class="lrange"><span>0%</span><span>50%</span></div>
+        <div class="lctx" id="ctx-upgrade"></div>
+      </div>
+
+      <div class="lev" style="border-left:3px solid var(--green)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:3px">
+          <div class="lt">2000s cohort activation</div>
+          <span id="lb-cohort" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--green);border:1px solid rgba(74,158,114,.35);border-radius:5px;padding:1px 7px;white-space:nowrap">+$0</span>
+        </div>
+        <div class="ld">Only 129 active. Avg gift $6,189 matches older cohorts.</div>
+        <div class="lmeta"><span class="lb">Addressable: 800+</span><span class="lv" id="lv-cohort" style="color:var(--green)">0 new</span></div>
+        <input type="range" id="s-cohort" min="0" max="500" step="10" value="0" oninput="updateSim()" aria-label="New 2000s cohort donors">
+        <div class="lrange"><span>0</span><span>500 new</span></div>
+        <div class="lctx" id="ctx-cohort"></div>
+      </div>
+
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="clabel">Revenue build-up</div>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:11px">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:#888;display:inline-block"></span>Baseline</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:var(--blue);display:inline-block"></span>Retention</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:#8B6EC4;display:inline-block"></span>Reactivation</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:var(--gold);display:inline-block"></span>Upgrades</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:var(--green);display:inline-block"></span>Cohort</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)"><span style="width:7px;height:7px;border-radius:2px;background:var(--red);display:inline-block"></span>Projected</span>
+        </div>
+        <div class="cwrap" style="height:215px"><canvas id="c-waterfall" role="img" aria-label="Waterfall chart showing revenue build-up"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="clabel">Lever breakdown</div>
+        <div class="bitem"><div class="bhead"><span class="bn" style="color:var(--blue)">Retention</span><span class="bp" id="pct-retention">—</span></div><div class="btrack"><div class="bfill" id="bar-retention" style="width:0;background:var(--blue)"></div></div><div class="babs" id="abs-retention" style="color:var(--muted)">$0</div></div>
+        <div class="bitem"><div class="bhead"><span class="bn" style="color:#8B6EC4">Reactivation</span><span class="bp" id="pct-reactivation">—</span></div><div class="btrack"><div class="bfill" id="bar-reactivation" style="width:0;background:#8B6EC4"></div></div><div class="babs" id="abs-reactivation" style="color:var(--muted)">$0</div></div>
+        <div class="bitem"><div class="bhead"><span class="bn" style="color:var(--gold)">Gift upgrades</span><span class="bp" id="pct-upgrade">—</span></div><div class="btrack"><div class="bfill" id="bar-upgrade" style="width:0;background:var(--gold)"></div></div><div class="babs" id="abs-upgrade" style="color:var(--muted)">$0</div></div>
+        <div class="bitem" style="margin-bottom:0"><div class="bhead"><span class="bn" style="color:var(--green)">New cohort</span><span class="bp" id="pct-cohort">—</span></div><div class="btrack"><div class="bfill" id="bar-cohort" style="width:0;background:var(--green)"></div></div><div class="babs" id="abs-cohort" style="color:var(--muted)">$0</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* DATA */
+const D={
+  yearly:[
+    {y:'2017',total:3242510,count:605,avg:5360},
+    {y:'2018',total:4011302,count:672,avg:5969},
+    {y:'2019',total:3173114,count:568,avg:5586},
+    {y:'2020',total:5051845,count:670,avg:7540},
+    {y:'2021',total:4498646,count:676,avg:6655},
+    {y:'2022',total:4695340,count:723,avg:6494},
+  ],
+  alloc:[{name:'Scholarship',v:10587978},{name:'Endowment',v:9171728},{name:'Campus Resource',v:4913052}],
+  colleges:[
+    {name:'Natural Science',total:5136972,count:820,avg:6265},
+    {name:'Arts & Sciences',total:4720312,count:776,avg:6083},
+    {name:'Social Science',total:3694436,count:587,avg:6294},
+    {name:'Agriculture',total:3433165,count:571,avg:6013},
+    {name:'Engineering',total:1997956,count:256,avg:7805},
+    {name:'Business',total:1400505,count:222,avg:6309},
+    {name:'Music',total:1066590,count:161,avg:6625},
+    {name:'Pol. Science',total:934760,count:148,avg:6316},
+    {name:'Education',total:850370,count:127,avg:6696},
+    {name:'Nursing',total:617842,count:94,avg:6573},
+    {name:'Comm. Arts',total:577251,count:115,avg:5020},
+    {name:'Vet Medicine',total:242598,count:37,avg:6557},
+  ],
+  trend:[
+    {name:'Comm. Arts',c:223.1},{name:'Nursing',c:134.5},{name:'Social Sci',c:104.1},
+    {name:'Business',c:78.3},{name:'Arts & Sci',c:54.3},{name:'Nat. Science',c:35.4},
+    {name:'Agriculture',c:34.9},{name:'Vet Medicine',c:32.8},{name:'Music',c:30.9},
+    {name:'Engineering',c:20.4},{name:'Pol. Science',c:-7.4},{name:'Education',c:-35.6},
+  ],
+  retention:[
+    {y:'17→18',ret:65,newD:607,lapsed:540,rate:11},
+    {y:'18→19',ret:347,newD:216,lapsed:325,rate:52},
+    {y:'19→20',ret:333,newD:282,lapsed:230,rate:59},
+    {y:'20→21',ret:145,newD:441,lapsed:470,rate:24},
+    {y:'21→22',ret:57,newD:591,lapsed:529,rate:10},
+  ],
+  cohorts:[
+    {d:'1960s',donors:120,avg:5931},{d:'1970s',donors:194,avg:6290},
+    {d:'1980s',donors:889,avg:6564},{d:'1990s',donors:985,avg:6126},{d:'2000s',donors:129,avg:6189},
+  ],
+  buckets:[{r:'<$1K',n:346},{r:'$1–5K',n:1365},{r:'$5–10K',n:1796},{r:'$10–50K',n:404},{r:'$50K+',n:3}],
+  states:[
+    {s:'CO',t:3183915},{s:'CA',t:2744992},{s:'TX',t:1916008},{s:'IL',t:1406083},{s:'FL',t:1177733},
+    {s:'NY',t:1104047},{s:'AZ',t:1037973},{s:'OH',t:882840},{s:'MI',t:851369},{s:'MO',t:828928},
+  ],
+};
+
+/* FORMATTERS */
+const fmtM=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':'$'+Math.round(n/1e3)+'K';
+const fmtS=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n);
+const fmtFull=n=>'$'+Math.round(n).toLocaleString();
+
+/* CHART HELPERS */
+const grid='rgba(255,255,255,0.06)',noGrid={display:false},noLine={display:false};
+const tick={color:'#5A677E',font:{size:10,family:"'DM Mono',monospace"}};
+const ttip={
+  backgroundColor:'#0D1120',borderColor:'rgba(255,255,255,0.12)',borderWidth:1,
+  titleColor:'#5A677E',titleFont:{size:11,family:"'DM Sans',sans-serif"},
+  bodyColor:'#E8ECF4',bodyFont:{size:12,family:"'DM Mono',monospace"},padding:10,
+};
+Chart.defaults.color='#5A677E';
+Chart.defaults.borderColor=grid;
+
+const CH={};
+function mkChart(id,cfg){if(CH[id])CH[id].destroy();CH[id]=new Chart(document.getElementById(id).getContext('2d'),cfg);return CH[id];}
+
+/* CHART INIT FUNCTIONS */
+function initOverview(){
+  mkChart('c-annual',{type:'line',data:{
+    labels:D.yearly.map(d=>d.y),
+    datasets:[{label:'Total raised',data:D.yearly.map(d=>d.total),borderColor:'#D4943A',borderWidth:2.5,backgroundColor:'rgba(212,148,58,0.12)',fill:true,tension:0.4,pointBackgroundColor:'#D4943A',pointRadius:4,pointBorderColor:'#0B0E15',pointBorderWidth:2,pointHoverRadius:6}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+fmtM(c.raw)}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:{...tick,callback:v=>fmtS(v)},border:noLine}}}});
+
+  mkChart('c-avggift',{type:'bar',data:{
+    labels:D.yearly.map(d=>d.y),
+    datasets:[{label:'Avg gift',data:D.yearly.map(d=>d.avg),backgroundColor:D.yearly.map(d=>d.y==='2020'?'#D4943A':'#4A82C4'),borderRadius:4,borderSkipped:false}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' Avg gift: '+fmtFull(c.raw)}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:{...tick,callback:v=>'$'+(v/1e3).toFixed(0)+'K'},border:noLine}}}});
+
+  mkChart('c-alloc',{type:'doughnut',data:{
+    labels:D.alloc.map(d=>d.name),
+    datasets:[{data:D.alloc.map(d=>d.v),backgroundColor:['#D4943A','#4A82C4','#3AADAA'],borderWidth:2,borderColor:'#111520',hoverOffset:4}]
+  },options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+c.label+': '+fmtM(c.raw)}}}}});
+
+  mkChart('c-countavg',{type:'bar',data:{
+    labels:D.yearly.map(d=>d.y),
+    datasets:[
+      {type:'bar',label:'Gift count',data:D.yearly.map(d=>d.count),backgroundColor:'rgba(74,130,196,0.45)',borderRadius:3,yAxisID:'y'},
+      {type:'line',label:'Avg gift ($)',data:D.yearly.map(d=>d.avg),borderColor:'#F0B55A',borderWidth:2.5,backgroundColor:'transparent',pointBackgroundColor:'#F0B55A',pointRadius:4,pointBorderColor:'#0B0E15',pointBorderWidth:2,yAxisID:'y2',tension:0.4}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#5A677E',font:{size:11,family:"'DM Sans',sans-serif"},boxWidth:10,boxHeight:10,padding:12}},tooltip:{...ttip,callbacks:{label:c=>c.datasetIndex===0?' Gift count: '+c.raw.toLocaleString():' Avg gift: '+fmtFull(c.raw)}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:tick,border:noLine},y2:{position:'right',grid:noGrid,ticks:{...tick,callback:v=>'$'+(v/1e3).toFixed(0)+'K'},border:noLine}}}});
+}
+
+let colMetric='total';
+function initColleges(){
+  renderColleges();
+  const sorted=[...D.trend].sort((a,b)=>b.c-a.c);
+  mkChart('c-trend',{type:'bar',data:{
+    labels:sorted.map(d=>d.name),
+    datasets:[{label:'Change',data:sorted.map(d=>d.c),backgroundColor:sorted.map(d=>d.c>=0?'#4A9E72':'#C96060'),borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+(c.raw>0?'+':'')+c.raw.toFixed(1)+'%'}}},scales:{x:{grid:{color:grid},ticks:{...tick,callback:v=>v+'%'},border:noLine},y:{grid:noGrid,ticks:{...tick,color:'#E8ECF4',font:{size:11,family:"'DM Sans',sans-serif"}},border:noLine}}}});
+}
+
+function renderColleges(){
+  const sorted=[...D.colleges].sort((a,b)=>b[colMetric]-a[colMetric]);
+  const fmtFn=colMetric==='total'?fmtM:colMetric==='avg'?fmtFull:v=>v.toLocaleString();
+  const yFmt=colMetric==='total'?v=>fmtS(v):colMetric==='avg'?v=>'$'+(v/1e3).toFixed(0)+'K':v=>v;
+  mkChart('c-colleges',{type:'bar',data:{
+    labels:sorted.map(d=>d.name),
+    datasets:[{label:colMetric==='total'?'Total raised':colMetric==='avg'?'Avg gift':'Gift count',data:sorted.map(d=>d[colMetric]),backgroundColor:sorted.map((_,i)=>i===0?'#D4943A':i<4?'#4A82C4':'rgba(74,130,196,0.55)'),borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+fmtFn(c.raw)}}},scales:{x:{grid:{color:grid},ticks:{...tick,callback:yFmt},border:noLine},y:{grid:noGrid,ticks:{...tick,color:'#E8ECF4',font:{size:11,family:"'DM Sans',sans-serif"}},border:noLine}}}});
+}
+
+function setCollegeMetric(m){
+  colMetric=m;
+  ['total','avg','count'].forEach(k=>document.getElementById('tog-'+k).classList.toggle('active',k===m));
+  renderColleges();
+}
+
+function initDonors(){
+  mkChart('c-flows',{type:'bar',data:{
+    labels:D.retention.map(d=>d.y),
+    datasets:[
+      {label:'Retained',data:D.retention.map(d=>d.ret),backgroundColor:'#4A9E72',borderRadius:3},
+      {label:'New',data:D.retention.map(d=>d.newD),backgroundColor:'#4A82C4',borderRadius:3},
+      {label:'Lapsed',data:D.retention.map(d=>d.lapsed),backgroundColor:'#C96060',borderRadius:3},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#5A677E',font:{size:11,family:"'DM Sans',sans-serif"},boxWidth:10,boxHeight:10,padding:12}},tooltip:{...ttip,callbacks:{label:c=>' '+c.dataset.label+': '+c.raw.toLocaleString()}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:tick,border:noLine}}}});
+
+  mkChart('c-retrate',{type:'line',data:{
+    labels:D.retention.map(d=>d.y),
+    datasets:[
+      {label:'Sector avg 45%',data:D.retention.map(()=>45),borderColor:'rgba(255,255,255,0.18)',borderDash:[5,4],borderWidth:1,pointRadius:0,fill:false},
+      {label:'Retention rate',data:D.retention.map(d=>d.rate),borderColor:'#D4943A',borderWidth:2.5,backgroundColor:'rgba(212,148,58,0.1)',fill:true,tension:0.4,pointBackgroundColor:D.retention.map(d=>d.rate<20?'#C96060':'#D4943A'),pointRadius:5,pointBorderColor:'#0B0E15',pointBorderWidth:2},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>c.datasetIndex===0?' Sector avg: 45%':' Retention: '+c.raw+'%'}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:{...tick,callback:v=>v+'%'},border:noLine,min:0,max:70}}}});
+}
+
+function initSegments(){
+  mkChart('c-cohort',{type:'bar',data:{
+    labels:D.cohorts.map(d=>d.d),
+    datasets:[
+      {type:'bar',label:'Donors',data:D.cohorts.map(d=>d.donors),backgroundColor:D.cohorts.map(d=>d.d==='2000s'?'rgba(201,96,96,0.75)':'rgba(74,130,196,0.65)'),borderRadius:4,yAxisID:'y'},
+      {type:'line',label:'Avg gift ($)',data:D.cohorts.map(d=>d.avg),borderColor:'#F0B55A',borderWidth:2.5,backgroundColor:'transparent',pointBackgroundColor:'#F0B55A',pointRadius:5,pointBorderColor:'#0B0E15',pointBorderWidth:2,yAxisID:'y2',tension:0.3},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#5A677E',font:{size:11,family:"'DM Sans',sans-serif"},boxWidth:10,boxHeight:10,padding:12}},tooltip:{...ttip,callbacks:{label:c=>c.datasetIndex===0?' Donors: '+c.raw.toLocaleString():' Avg gift: '+fmtFull(c.raw)}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:tick,border:noLine},y2:{position:'right',grid:noGrid,ticks:{...tick,callback:v=>'$'+(v/1e3).toFixed(0)+'K'},border:noLine}}}});
+
+  mkChart('c-states',{type:'bar',data:{
+    labels:D.states.map(d=>d.s),
+    datasets:[{label:'Total',data:D.states.map(d=>d.t),backgroundColor:D.states.map((_,i)=>i===0?'#D4943A':'rgba(74,130,196,0.75)'),borderRadius:4,borderSkipped:false}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+fmtM(c.raw)}}},scales:{x:{grid:{color:grid},ticks:{...tick,callback:fmtS},border:noLine},y:{grid:noGrid,ticks:{...tick,color:'#E8ECF4',font:{size:11,family:"'DM Mono',monospace"}},border:noLine}}}});
+
+  mkChart('c-buckets',{type:'bar',data:{
+    labels:D.buckets.map(d=>d.r),
+    datasets:[{label:'Gifts',data:D.buckets.map(d=>d.n),backgroundColor:D.buckets.map(d=>d.r==='$5–10K'?'#D4943A':'rgba(74,130,196,0.6)'),borderRadius:4,borderSkipped:false}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...ttip,callbacks:{label:c=>' '+c.raw.toLocaleString()+' gifts'}}},scales:{x:{grid:noGrid,ticks:tick,border:noLine},y:{grid:{color:grid},ticks:tick,border:noLine}}}});
+}
+
+/* SIMULATOR */
+const SIM={BASELINE:4695340,PREV:676,AVG:6494,LPOOL:1669,LAVG:6164,UPOOL:2073,UDELTA:2350,CAVG:6189};
+const PRESETS={conservative:{r:25,x:10,u:10,c:50},moderate:{r:40,x:20,u:25,c:150},aggressive:{r:55,x:35,u:40,c:300}};
+const LCOLORS={retention:'#4A82C4',reactivation:'#8B6EC4',upgrade:'#D4943A',cohort:'#4A9E72'};
+
+function simGains(v){return{retention:Math.max(0,((v.r-10)/100)*SIM.PREV*SIM.AVG),reactivation:(v.x/100)*SIM.LPOOL*SIM.LAVG,upgrade:(v.u/100)*SIM.UPOOL*SIM.UDELTA,cohort:v.c*SIM.CAVG};}
+
+function initSimulator(){
+  mkChart('c-waterfall',{type:'bar',data:{
+    labels:['Baseline','Retention','Reactivation','Upgrades','Cohort','Projected'],
+    datasets:[
+      {label:'_sp',data:[0,SIM.BASELINE,SIM.BASELINE,SIM.BASELINE,SIM.BASELINE,0],backgroundColor:'rgba(0,0,0,0)',borderColor:'rgba(0,0,0,0)',stack:'wf'},
+      {label:'val',data:[SIM.BASELINE,0,0,0,0,SIM.BASELINE],backgroundColor:['#555','#4A82C4','#8B6EC4','#D4943A','#4A9E72','#C96060'],borderRadius:4,stack:'wf'},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{...ttip,filter:i=>i.datasetIndex===1,callbacks:{label:c=>{const v=c.raw,n=c.label;if(!v)return' $0';return(n==='Baseline'||n==='Projected')?' '+fmtM(v):' +'+fmtM(v);}}}},scales:{x:{stacked:true,grid:noGrid,ticks:tick,border:noLine},y:{stacked:true,grid:{color:grid},ticks:{...tick,callback:fmtS},border:noLine,min:0}}}});
+  updateSim();
+}
+
+function updateSim(){
+  const v={r:+document.getElementById('s-retention').value,x:+document.getElementById('s-reactivation').value,u:+document.getElementById('s-upgrade').value,c:+document.getElementById('s-cohort').value};
+  const g=simGains(v);
+  const total=g.retention+g.reactivation+g.upgrade+g.cohort;
+  const proj=SIM.BASELINE+total;
+  const pct=(total/SIM.BASELINE)*100;
+
+  document.getElementById('lv-retention').textContent=v.r+'%';
+  document.getElementById('lv-reactivation').textContent=v.x+'%';
+  document.getElementById('lv-upgrade').textContent=v.u+'%';
+  document.getElementById('lv-cohort').textContent=v.c+' new';
+
+  const lids=['retention','reactivation','upgrade','cohort'];
+  lids.forEach(id=>document.getElementById('lb-'+id).textContent=g[id]>0?'+'+fmtS(g[id]):'+$0');
+
+  const ctxs={
+    retention:v.r>10?Math.round((v.r-10)/100*676)+' extra donors retained × $6,494 avg gift':null,
+    reactivation:v.x>0?Math.round(v.x/100*1669)+' of 1,669 lapsed donors × $6,164 avg':null,
+    upgrade:v.u>0?Math.round(v.u/100*2073)+' donors upgraded × $2,350 avg uplift':null,
+    cohort:v.c>0?v.c+' new donors from 2000s grads × $6,189 avg':null,
+  };
+  lids.forEach(id=>{const el=document.getElementById('ctx-'+id);if(ctxs[id]){el.textContent=ctxs[id];el.style.display='block';}else el.style.display='none';});
+
+  document.getElementById('sim-projected').textContent=fmtM(proj);
+  document.getElementById('sim-projected').style.color=total>0?'#F0B55A':'#E8ECF4';
+  document.getElementById('sim-gain').textContent=total>0?'+'+fmtM(total):'$0';
+  document.getElementById('sim-gain').style.color=total>0?'#4A9E72':'#5A677E';
+  document.getElementById('sim-pct').textContent=pct>0?'↑ '+pct.toFixed(1)+'% above baseline':'Adjust sliders to model growth';
+
+  lids.forEach(id=>{
+    const p=total>0?(g[id]/total)*100:0;
+    document.getElementById('bar-'+id).style.width=p+'%';
+    document.getElementById('pct-'+id).textContent=p>0?Math.round(p)+'%':'—';
+    document.getElementById('abs-'+id).textContent=g[id]>0?'+'+fmtS(g[id]):'$0';
+    document.getElementById('abs-'+id).style.color=g[id]>0?LCOLORS[id]:'#5A677E';
+  });
+
+  let cum=SIM.BASELINE;
+  const sps=[0],vals=[SIM.BASELINE];
+  ['retention','reactivation','upgrade','cohort'].forEach(id=>{sps.push(cum);vals.push(g[id]);cum+=g[id];});
+  sps.push(0);vals.push(proj);
+  const wf=CH['c-waterfall'];
+  if(wf){wf.data.datasets[0].data=sps;wf.data.datasets[1].data=vals;wf.update('none');}
+}
+
+function applyPreset(name){
+  const p=PRESETS[name];
+  document.getElementById('s-retention').value=p.r;
+  document.getElementById('s-reactivation').value=p.x;
+  document.getElementById('s-upgrade').value=p.u;
+  document.getElementById('s-cohort').value=p.c;
+  ['conservative','moderate','aggressive'].forEach(n=>document.getElementById('pre-'+n).classList.toggle('active',n===name));
+  updateSim();
+}
+
+function resetSim(){
+  ['s-retention','s-reactivation','s-upgrade','s-cohort'].forEach((id,i)=>document.getElementById(id).value=[10,0,0,0][i]);
+  ['conservative','moderate','aggressive'].forEach(n=>document.getElementById('pre-'+n).classList.remove('active'));
+  updateSim();
+}
+
+/* NAV + TAB LOGIC */
+const initFns={overview:initOverview,colleges:initColleges,donors:initDonors,segments:initSegments};
+const tabInit={overview:false,colleges:false,donors:false,segments:false};
+const tabCharts={overview:['c-annual','c-avggift','c-alloc','c-countavg'],colleges:['c-colleges','c-trend'],donors:['c-flows','c-retrate'],segments:['c-cohort','c-states','c-buckets']};
+let simInit=false;
+
+function switchTab(name){
+  document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tpanel-'+name).classList.add('active');
+  document.querySelectorAll('.tbtn').forEach(b=>{if(b.getAttribute('onclick')===`switchTab('${name}')`)b.classList.add('active');});
+  if(!tabInit[name]){tabInit[name]=true;setTimeout(()=>initFns[name](),60);}
+  else{setTimeout(()=>tabCharts[name].forEach(id=>{if(CH[id])CH[id].resize();}),60);}
+}
+
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.ntab').forEach(t=>{if(t.getAttribute('onclick')===`switchView('${name}')`)t.classList.add('active');});
+  if(name==='simulator'&&!simInit){simInit=true;setTimeout(initSimulator,60);}
+  else if(name==='dashboard'){setTimeout(()=>tabCharts[Object.keys(tabInit).find(k=>tabInit[k])||'overview'].forEach(id=>{if(CH[id])CH[id].resize();}),60);}
+}
+
+/* INIT */
+window.addEventListener('load',()=>{initOverview();tabInit.overview=true;});
+</script>
+</body>
+</html>
